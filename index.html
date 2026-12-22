@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<title>NICE JOB</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Noto+Sans+Runic&display=swap" rel="stylesheet">
+<style>
+:root{--i:0;--bg:#000;--text:#8a867c;--rune:#5e3520;--line:#1f120d;color-scheme:dark}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;width:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;background:var(--bg);user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%}
+.bars{position:fixed;inset:0;pointer-events:none;opacity:.3;
+ background:repeating-linear-gradient(90deg,transparent 0 46px,rgba(150,95,30,.07) 46px 52px,transparent 52px 96px,rgba(150,95,30,.04) 96px 99px);
+ -webkit-mask-image:radial-gradient(ellipse at center,transparent 25%,#000 100%);mask-image:radial-gradient(ellipse at center,transparent 25%,#000 100%)}
+.glow{position:fixed;left:50%;top:50%;width:90vmax;height:55vmax;transform:translate(-50%,-50%);pointer-events:none;
+ background:radial-gradient(ellipse at center,rgba(255,110,30,.22) 0,rgba(120,25,5,.14) 30%,transparent 62%);opacity:calc(var(--i)*.85)}
+main{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none}
+h1{font-family:'IM Fell English SC','Times New Roman',serif;font-weight:400;font-size:clamp(48px,13vw,170px);letter-spacing:.14em;
+ color:#5a564e;color:rgb(calc(26 + var(--i)*125) calc(24 + var(--i)*118) calc(22 + var(--i)*104));filter:url(#rough);padding-left:.14em;
+ text-shadow:0 0 5px rgba(255,150,60,calc(var(--i)*.5)),0 0 26px rgba(255,90,20,calc(var(--i)*.34)),0 0 80px rgba(150,20,0,calc(var(--i)*.34))}
+.bar{position:fixed;left:0;right:0;background:#000;overflow:hidden;white-space:nowrap;z-index:5;animation:hum 3.1s steps(1) infinite}
+.top{top:0;padding-top:env(safe-area-inset-top,0px);border-bottom:1px solid var(--line)}
+.bot{bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);border-top:1px solid var(--line)}
+.track{display:inline-block;padding:10px 0;font-family:'Noto Sans Runic','Segoe UI Historic','Segoe UI Symbol',serif;font-size:24px;letter-spacing:.4em;color:var(--rune);
+ text-shadow:0 0 6px rgba(160,90,20,.35);animation:l 40s linear infinite}
+.bot .track{animation-name:r;animation-duration:55s}
+@keyframes l{to{transform:translateX(-50%)}}
+@keyframes r{from{transform:translateX(-50%)}to{transform:translateX(0)}}
+@keyframes hum{0%{opacity:.7}9%{opacity:.5}13%{opacity:.75}41%{opacity:.6}44%{opacity:.4}47%{opacity:.7}78%{opacity:.62}}
+.grain{position:fixed;inset:-100px;pointer-events:none;opacity:.13;mix-blend-mode:screen;z-index:6;animation:g .5s steps(1) infinite;
+ background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .7 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>")}
+@keyframes g{0%{transform:translate(0,0)}25%{transform:translate(-37px,21px)}50%{transform:translate(29px,-44px)}75%{transform:translate(-18px,-30px)}}
+.vig{position:fixed;inset:0;pointer-events:none;z-index:7;background:radial-gradient(ellipse at center,transparent 8%,rgba(0,0,0,.97) 95%)}
+.fog{position:fixed;inset:-20%;pointer-events:none;z-index:2;background:radial-gradient(40% 30% at 30% 40%,rgba(90,50,35,.12),transparent 70%),radial-gradient(35% 35% at 70% 65%,rgba(55,55,65,.1),transparent 70%);filter:blur(30px);animation:fog 35s ease-in-out infinite alternate}
+@keyframes fog{to{transform:translate(9%,-7%) scale(1.25)}}
+h1.gl{transform:translate(var(--gx,0),0) skewX(var(--gs,0deg));text-shadow:-5px 0 rgba(130,0,0,.75),5px 0 rgba(0,70,90,.45),0 0 30px rgba(255,80,20,.4)}
+.tear{position:fixed;left:0;right:0;height:var(--th,8px);top:var(--ty,50%);background:rgba(170,150,120,.1);mix-blend-mode:screen;display:none;z-index:6;pointer-events:none;transform:translateX(var(--tx,0))}
+.scr{position:fixed;top:0;bottom:0;width:1px;background:rgba(200,160,110,.4);z-index:6;pointer-events:none;display:none}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="rough"><feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></svg>
+<canvas id="c" aria-hidden="true"></canvas>
+<div class="fog"></div>
+<div class="bars"></div>
+<div class="glow"></div>
+<main><h1 id="h">NICE JOB</h1></main>
+<div class="bar top" aria-hidden="true"><div class="track" id="t1"></div></div>
+<div class="bar bot" aria-hidden="true"><div class="track" id="t2"></div></div>
+<div class="tear" id="tr"></div><div class="scr" id="sc"></div><div class="grain"></div>
+<div class="vig"></div>
+<script>
+// runes marquee
+var LINK="https://www.youtube.com/@FunGameMineCraft";
+var M={a:'ᚨ',b:'ᛒ',c:'ᚲ',d:'ᛞ',e:'ᛖ',f:'ᚠ',g:'ᚷ',h:'ᚺ',i:'ᛁ',j:'ᛃ',k:'ᚲ',l:'ᛚ',m:'ᛗ',n:'ᚾ',o:'ᛟ',p:'ᛈ',q:'ᚲ',r:'ᚱ',s:'ᛊ',t:'ᛏ',u:'ᚢ',v:'ᚹ',w:'ᚹ',x:'ᛉ',y:'ᛃ',z:'ᛉ'};
+var runes=Array.from(LINK.toLowerCase()).map(function(ch){return M[ch]||ch}).join('');
+var half=(runes+' ᛫ ').repeat(10);
+document.getElementById('t1').textContent=half+half;
+document.getElementById('t2').textContent=half+half;
+
+// old bulb flicker
+var root=document.documentElement,base=.62;
+function setI(v){root.style.setProperty('--i',v.toFixed(2))}
+function burst(first){
+  var n=first?8+Math.floor(Math.random()*4):2+Math.floor(Math.random()*5),t=0;
+  for(var k=0;k<n;k++){(function(v,d){setTimeout(function(){setI(v)},d)})(Math.random()<.55?Math.random()*.08:.3+Math.random()*.55,t);t+=25+Math.random()*120}
+  var end=Math.random()<.25?.16:base*(.9+Math.random()*.15);
+  setTimeout(function(){setI(end)},t);
+  setTimeout(function(){burst(false)},t+(Math.random()<.2?2500+Math.random()*2500:600+Math.random()*3200));
+}
+setI(0);setTimeout(function(){burst(true)},1400);
+var h=document.getElementById('h'),tr=document.getElementById('tr'),sc=document.getElementById('sc');
+function glitch(){var r=Math.random();
+  if(r<.5){h.classList.add('gl');h.style.setProperty('--gx',(Math.random()*30-15)+'px');h.style.setProperty('--gs',(Math.random()*16-8)+'deg');if(Math.random()<.2)h.textContent='111';
+    setTimeout(function(){h.classList.remove('gl');h.textContent='NICE JOB'},60+Math.random()*140)}
+  else if(r<.8){tr.style.setProperty('--ty',Math.random()*100+'%');tr.style.setProperty('--th',(4+Math.random()*60)+'px');tr.style.setProperty('--tx',(Math.random()*80-40)+'px');tr.style.display='block';setTimeout(function(){tr.style.display='none'},50+Math.random()*120)}
+  else{sc.style.left=Math.random()*100+'%';sc.style.display='block';setTimeout(function(){sc.style.display='none'},40+Math.random()*100)}}
+setTimeout(function g(){glitch();setTimeout(g,700+Math.random()*3500)},2500);
+
+// drifting grey ones
+var cv=document.getElementById('c'),cx=cv.getContext('2d'),W,H,D,ones=[];
+function size(){D=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;cv.width=W*D;cv.height=H*D;cx.setTransform(D,0,0,D,0,0)}
+size();addEventListener('resize',size);
+for(var q=0,N=Math.min(1100,Math.round(W*H/1800));q<N;q++){var s=Math.round((12+Math.pow(Math.random(),2.4)*120)/8)*8;
+  ones.push({x:Math.random()*W,y:Math.random()*H,s:s,v:(.5+Math.random()*1.6)*(s/60+.5),a:.025+Math.random()*.11,f:.3+Math.random()*.6,p:Math.random()*6.28,m:4+Math.random()*14})}
+ones.sort(function(a,b){return a.s-b.s});
+function draw(t){
+  cx.fillStyle='rgba(0,0,0,.2)';cx.fillRect(0,0,W,H);cx.textBaseline='middle';cx.textAlign='center';var ls=0;
+  for(var i=0;i<ones.length;i++){var o=ones[i];
+    o.y+=o.v;if(o.y>H+o.s){o.y=-o.s;o.x=Math.random()*W}
+    if(o.s!==ls){ls=o.s;cx.font='bold '+o.s+'px ui-monospace,Menlo,Consolas,"Courier New",monospace'}
+    cx.fillStyle='rgba(115,115,115,'+o.a+')';
+    cx.fillText('1',o.x+Math.sin(t/1000*o.f+o.p)*o.m,o.y);
+  }
+  requestAnimationFrame(draw);
+}
+requestAnimationFrame(draw);
+</script>
+</body>
+</html>
